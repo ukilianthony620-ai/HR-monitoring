@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TalentFlow — HR Monitoring Suite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f0e0d;
+    --paper: #f7f4ef;
+    --cream: #ede9e2;
+    --gold: #c9a84c;
+    --gold-light: #f0d88a;
+    --rust: #c0442a;
+    --sage: #3d6b5e;
+    --sage-light: #e8f0ee;
+    --mist: #dce4e9;
+    --slate: #4a5568;
+    --font-display: 'DM Serif Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --shadow: 0 2px 16px rgba(15,14,13,0.09);
+    --shadow-lg: 0 8px 40px rgba(15,14,13,0.14);
+    --radius: 12px;
+    --transition: 0.22s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ─── Sidebar ─── */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--ink);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 28px 24px 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+  .sidebar-logo .tagline {
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .nav-section {
+    padding: 18px 12px 6px;
+  }
+  .nav-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: rgba(255,255,255,0.3);
+    padding: 0 12px;
+    margin-bottom: 6px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.875rem;
+    font-weight: 400;
+    transition: var(--transition);
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .nav-item.active { background: var(--gold); color: var(--ink); font-weight: 600; }
+  .nav-item.active .nav-icon { opacity: 1; }
+  .nav-icon { font-size: 1rem; opacity: 0.7; }
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 18px 12px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .user-avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.8rem; color: var(--ink);
+    flex-shrink: 0;
+  }
+  .user-name { font-size: 0.82rem; color: #fff; font-weight: 500; }
+  .user-role { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+
+  /* ─── Main ─── */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: var(--paper);
+    border-bottom: 1px solid var(--cream);
+    padding: 16px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0;
+    z-index: 50;
+  }
+  .topbar-title { font-family: var(--font-display); font-size: 1.35rem; color: var(--ink); }
+  .topbar-actions { display: flex; gap: 10px; align-items: center; }
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    border: none;
+  }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #2d2c2a; transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-outline { background: none; border: 1.5px solid var(--cream); color: var(--slate); }
+  .btn-outline:hover { border-color: var(--ink); color: var(--ink); }
+  .btn-gold { background: var(--gold); color: var(--ink); font-weight: 600; }
+  .btn-gold:hover { background: #b8953e; transform: translateY(-1px); }
+
+  .content { padding: 32px 36px; flex: 1; }
+
+  /* ─── Pages ─── */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── Stats Row ─── */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: #fff;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--cream);
+    position: relative;
+    overflow: hidden;
+    transition: var(--transition);
+  }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .stat-card.gold::before { background: var(--gold); }
+  .stat-card.sage::before { background: var(--sage); }
+  .stat-card.rust::before { background: var(--rust); }
+  .stat-card.slate::before { background: var(--slate); }
+  .stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--slate); margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-display); font-size: 2.1rem; color: var(--ink); line-height: 1; }
+  .stat-sub { font-size: 0.75rem; color: var(--sage); margin-top: 4px; }
+  .stat-sub.down { color: var(--rust); }
+
+  /* ─── Section Header ─── */
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .section-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--ink); }
+
+  /* ─── Candidate Table ─── */
+  .table-wrap {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--cream);
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .table-toolbar {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--cream);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .search-input {
+    flex: 1;
+    padding: 8px 14px;
+    border: 1.5px solid var(--cream);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: var(--transition);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--gold); background: #fff; }
+  .filter-select {
+    padding: 8px 12px;
+    border: 1.5px solid var(--cream);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.84rem;
+    background: var(--paper);
+    color: var(--slate);
+    cursor: pointer;
+    outline: none;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    text-align: left;
+    padding: 12px 20px;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--slate);
+    background: var(--paper);
+    border-bottom: 1px solid var(--cream);
+    font-weight: 600;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--cream);
+    transition: var(--transition);
+    cursor: pointer;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--sage-light); }
+  tbody td { padding: 14px 20px; font-size: 0.875rem; color: var(--ink); }
+  .candidate-cell { display: flex; align-items: center; gap: 12px; }
+  .c-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .c-name { font-weight: 500; }
+  .c-email { font-size: 0.76rem; color: var(--slate); }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .badge-green { background: #d4ede7; color: #2d7a5f; }
+  .badge-gold { background: #fdf3d3; color: #9a6e1a; }
+  .badge-red { background: #fde8e4; color: #a63220; }
+  .badge-blue { background: #dce8f7; color: #2a5899; }
+  .badge-gray { background: var(--cream); color: var(--slate); }
+  .score-bar {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bar-track {
+    width: 72px; height: 6px; background: var(--cream);
+    border-radius: 3px; overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 3px; background: var(--gold); transition: width 0.6s ease; }
+  .bar-fill.high { background: var(--sage); }
+  .bar-fill.low { background: var(--rust); }
+  .score-num { font-size: 0.8rem; font-weight: 600; color: var(--slate); }
+  .action-btns { display: flex; gap: 6px; }
+  .icon-btn {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1.5px solid var(--cream);
+    background: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem;
+    transition: var(--transition);
+    color: var(--slate);
+  }
+  .icon-btn:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+  /* ─── Two-col layout ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+  /* ─── Card ─── */
+  .card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--cream);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--cream);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-title { font-family: var(--font-display); font-size: 0.98rem; }
+  .card-body { padding: 18px 20px; }
+
+  /* ─── Timeline ─── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item {
+    display: flex; gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--cream);
+    position: relative;
+  }
+  .tl-item:last-child { border-bottom: none; }
+  .tl-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--gold);
+    margin-top: 5px; flex-shrink: 0;
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.2);
+  }
+  .tl-dot.done { background: var(--sage); box-shadow: 0 0 0 3px rgba(61,107,94,0.2); }
+  .tl-dot.pending { background: var(--cream); border: 2px solid var(--slate); box-shadow: none; }
+  .tl-body { flex: 1; }
+  .tl-title { font-size: 0.84rem; font-weight: 500; }
+  .tl-meta { font-size: 0.75rem; color: var(--slate); margin-top: 2px; }
+
+  /* ─── Interview Schedule ─── */
+  .schedule-grid { display: flex; flex-direction: column; gap: 10px; }
+  .sched-item {
+    display: flex; gap: 14px; align-items: center;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: var(--paper);
+    border: 1px solid var(--cream);
+    transition: var(--transition);
+  }
+  .sched-item:hover { border-color: var(--gold); background: #fff; }
+  .sched-time {
+    min-width: 68px;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    color: var(--ink);
+    text-align: center;
+  }
+  .sched-time small { display: block; font-family: var(--font-body); font-size: 0.68rem; color: var(--slate); font-style: normal; }
+  .sched-divider { width: 1px; height: 40px; background: var(--cream); flex-shrink: 0; }
+  .sched-info { flex: 1; }
+  .sched-name { font-size: 0.875rem; font-weight: 500; }
+  .sched-pos { font-size: 0.76rem; color: var(--slate); }
+  .sched-mode {
+    font-size: 0.72rem; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .mode-zoom { background: #dce8f7; color: #2a5899; }
+  .mode-onsite { background: var(--sage-light); color: var(--sage); }
+
+  /* ─── Documents ─── */
+  .doc-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .doc-card {
+    border: 1.5px solid var(--cream);
+    border-radius: 10px;
+    padding: 16px;
+    background: var(--paper);
+    transition: var(--transition);
+    cursor: pointer;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .doc-card:hover { border-color: var(--gold); background: #fff; transform: translateY(-2px); box-shadow: var(--shadow); }
+  .doc-icon { font-size: 1.6rem; }
+  .doc-name { font-size: 0.84rem; font-weight: 500; color: var(--ink); }
+  .doc-meta { font-size: 0.72rem; color: var(--slate); }
+  .doc-status { font-size: 0.7rem; }
+
+  /* ─── Upload Zone ─── */
+  .upload-zone {
+    border: 2px dashed var(--cream);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+    background: var(--paper);
+    margin-bottom: 20px;
+  }
+  .upload-zone:hover { border-color: var(--gold); background: #fff; }
+  .upload-zone .upload-icon { font-size: 2rem; margin-bottom: 8px; }
+  .upload-zone p { font-size: 0.84rem; color: var(--slate); }
+  .upload-zone strong { color: var(--gold); }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(15,14,13,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(3px);
+  }
+  .modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 520px;
+    max-width: 95vw;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 22px 26px 16px;
+    border-bottom: 1px solid var(--cream);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-title { font-family: var(--font-display); font-size: 1.2rem; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 6px;
+    border: none; background: var(--cream);
+    cursor: pointer; font-size: 1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: var(--transition);
+  }
+  .modal-close:hover { background: var(--ink); color: #fff; }
+  .modal-body { padding: 22px 26px; }
+  .modal-footer { padding: 14px 26px 20px; display: flex; gap: 10px; justify-content: flex-end; }
+  .form-row { margin-bottom: 16px; }
+  label { font-size: 0.78rem; font-weight: 600; color: var(--slate); letter-spacing: 0.04em; display: block; margin-bottom: 5px; text-transform: uppercase; }
+  .form-input, .form-select {
+    width: 100%;
+    padding: 9px 13px;
+    border: 1.5px solid var(--cream);
+    border-radius: 8px;
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: var(--transition);
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--gold); background: #fff; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* ─── Progress Stepper ─── */
+  .stepper { display: flex; gap: 0; margin-bottom: 24px; }
+  .step {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 6px; position: relative;
+  }
+  .step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 15px; left: 55%; right: -45%;
+    height: 2px; background: var(--cream);
+  }
+  .step.done:not(:last-child)::after { background: var(--sage); }
+  .step-dot {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--cream);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; font-weight: 700; color: var(--slate);
+    position: relative; z-index: 1;
+    transition: var(--transition);
+  }
+  .step.done .step-dot { background: var(--sage); color: #fff; }
+  .step.active .step-dot { background: var(--gold); color: var(--ink); box-shadow: 0 0 0 4px rgba(201,168,76,0.25); }
+  .step-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--slate); text-align: center; }
+  .step.active .step-label { color: var(--gold); font-weight: 600; }
+  .step.done .step-label { color: var(--sage); }
+
+  /* ─── Notification dot ─── */
+  .notif-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--rust);
+    display: inline-block;
+    margin-left: auto;
+  }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 900px) {
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .doc-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="wordmark">TalentFlow</div>
+    <div class="tagline">HR Monitoring Suite</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Main</div>
+    <button class="nav-item active" onclick="showPage('dashboard', this)">
+      <span class="nav-icon">◈</span> Dashboard
+    </button>
+    <button class="nav-item" onclick="showPage('candidates', this)">
+      <span class="nav-icon">◉</span> Candidates
+    </button>
+    <button class="nav-item" onclick="showPage('interviews', this)">
+      <span class="nav-icon">◷</span> Interviews
+      <span class="notif-dot"></span>
+    </button>
+    <button class="nav-item" onclick="showPage('documents', this)">
+      <span class="nav-icon">◫</span> Documents
+    </button>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Manage</div>
+    <button class="nav-item" onclick="showPage('screening', this)">
+      <span class="nav-icon">◎</span> Screening
+    </button>
+    <button class="nav-item" onclick="showPage('reports', this)">
+      <span class="nav-icon">◪</span> Reports
+    </button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar">HR</div>
+      <div>
+        <div class="user-name">Admin User</div>
+        <div class="user-role">HR Manager</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-actions">
+      <button class="btn btn-outline" onclick="openModal()">＋ Add Candidate</button>
+      <button class="btn btn-gold">Schedule Interview</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ─── DASHBOARD ─── -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-row">
+        <div class="stat-card gold">
+          <div class="stat-label">Total Applicants</div>
+          <div class="stat-value">142</div>
+          <div class="stat-sub">↑ 18 this week</div>
+        </div>
+        <div class="stat-card sage">
+          <div class="stat-label">Interviews Scheduled</div>
+          <div class="stat-value">24</div>
+          <div class="stat-sub">↑ 6 pending confirmation</div>
+        </div>
+        <div class="stat-card rust">
+          <div class="stat-label">Offers Extended</div>
+          <div class="stat-value">9</div>
+          <div class="stat-sub">↑ 3 accepted</div>
+        </div>
+        <div class="stat-card slate">
+          <div class="stat-label">Open Positions</div>
+          <div class="stat-value">7</div>
+          <div class="stat-sub down">↓ 2 filled this month</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Recent Candidates -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Candidates</div>
+            <button class="btn btn-outline" onclick="showPage('candidates', document.querySelector('.nav-item:nth-child(2)'))">View All</button>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr>
+                <th>Candidate</th>
+                <th>Role</th>
+                <th>Status</th>
+              </tr></thead>
+              <tbody>
+                <tr onclick="showPage('candidates', null)">
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#3d6b5e">AM</div><div><div class="c-name">Amara Mensah</div></div></div></td>
+                  <td style="font-size:0.8rem;color:var(--slate)">Product Manager</td>
+                  <td><span class="badge badge-gold">Interview</span></td>
+                </tr>
+                <tr>
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#c9a84c">JO</div><div><div class="c-name">James Osei</div></div></div></td>
+                  <td style="font-size:0.8rem;color:var(--slate)">UX Designer</td>
+                  <td><span class="badge badge-green">Offer Sent</span></td>
+                </tr>
+                <tr>
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#c0442a">RK</div><div><div class="c-name">Rita Kamau</div></div></div></td>
+                  <td style="font-size:0.8rem;color:var(--slate)">Dev Engineer</td>
+                  <td><span class="badge badge-blue">Screening</span></td>
+                </tr>
+                <tr>
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#4a5568">BN</div><div><div class="c-name">Ben Nkosi</div></div></div></td>
+                  <td style="font-size:0.8rem;color:var(--slate)">Data Analyst</td>
+                  <td><span class="badge badge-gray">Applied</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Today's Interviews -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Today's Interviews</div>
+            <span class="badge badge-gold">April 3, 2026</span>
+          </div>
+          <div class="card-body">
+            <div class="schedule-grid">
+              <div class="sched-item">
+                <div class="sched-time">9:00<small>AM</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info">
+                  <div class="sched-name">Amara Mensah</div>
+                  <div class="sched-pos">Product Manager · Panel Round</div>
+                </div>
+                <span class="sched-mode mode-zoom">Zoom</span>
+              </div>
+              <div class="sched-item">
+                <div class="sched-time">11:30<small>AM</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info">
+                  <div class="sched-name">Rita Kamau</div>
+                  <div class="sched-pos">Dev Engineer · Technical</div>
+                </div>
+                <span class="sched-mode mode-onsite">On-site</span>
+              </div>
+              <div class="sched-item">
+                <div class="sched-time">2:00<small>PM</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info">
+                  <div class="sched-name">Felix Adu</div>
+                  <div class="sched-pos">Sales Lead · Final Round</div>
+                </div>
+                <span class="sched-mode mode-zoom">Zoom</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── CANDIDATES ─── -->
+    <div class="page" id="page-candidates">
+      <div class="table-wrap">
+        <div class="table-toolbar">
+          <input class="search-input" type="text" placeholder="🔍  Search candidates by name, role, or email…" oninput="filterTable(this.value)">
+          <select class="filter-select" onchange="filterByStatus(this.value)">
+            <option value="">All Statuses</option>
+            <option>Applied</option>
+            <option>Screening</option>
+            <option>Interview</option>
+            <option>Offer Sent</option>
+            <option>Rejected</option>
+          </select>
+          <select class="filter-select">
+            <option>All Roles</option>
+            <option>Product Manager</option>
+            <option>UX Designer</option>
+            <option>Dev Engineer</option>
+            <option>Data Analyst</option>
+            <option>Sales Lead</option>
+          </select>
+        </div>
+        <table id="candidates-table">
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Role Applied</th>
+              <th>Score</th>
+              <th>Status</th>
+              <th>Applied</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="candidates-body">
+            <!-- populated by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ─── INTERVIEWS ─── -->
+    <div class="page" id="page-interviews">
+      <div class="two-col" style="margin-bottom:20px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Upcoming Interviews</div>
+            <button class="btn btn-gold" style="font-size:0.8rem;padding:6px 14px">＋ Schedule</button>
+          </div>
+          <div class="card-body">
+            <div class="schedule-grid">
+              <div class="sched-item">
+                <div class="sched-time">9:00<small>Apr 3</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info"><div class="sched-name">Amara Mensah</div><div class="sched-pos">Product Manager · Panel Round</div></div>
+                <span class="sched-mode mode-zoom">Zoom</span>
+              </div>
+              <div class="sched-item">
+                <div class="sched-time">11:30<small>Apr 3</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info"><div class="sched-name">Rita Kamau</div><div class="sched-pos">Dev Engineer · Technical</div></div>
+                <span class="sched-mode mode-onsite">On-site</span>
+              </div>
+              <div class="sched-item">
+                <div class="sched-time">2:00<small>Apr 3</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info"><div class="sched-name">Felix Adu</div><div class="sched-pos">Sales Lead · Final Round</div></div>
+                <span class="sched-mode mode-zoom">Zoom</span>
+              </div>
+              <div class="sched-item">
+                <div class="sched-time">10:00<small>Apr 4</small></div>
+                <div class="sched-divider"></div>
+                <div class="sched-info"><div class="sched-name">Nadia Torres</div><div class="sched-pos">Data Analyst · HR Intro</div></div>
+                <span class="sched-mode mode-onsite">On-site</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview Record Form -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Record Interview Notes</div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <label>Candidate</label>
+              <select class="form-select">
+                <option>Amara Mensah — Product Manager</option>
+                <option>Rita Kamau — Dev Engineer</option>
+                <option>Felix Adu — Sales Lead</option>
+              </select>
+            </div>
+            <div class="form-grid">
+              <div class="form-row">
+                <label>Round</label>
+                <select class="form-select">
+                  <option>HR Intro</option>
+                  <option>Technical</option>
+                  <option>Panel Round</option>
+                  <option>Final Round</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <label>Rating (1–10)</label>
+                <input class="form-input" type="number" min="1" max="10" value="7">
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Interviewer Notes</label>
+              <textarea class="form-input" rows="4" style="resize:vertical" placeholder="Key observations, strengths, concerns…"></textarea>
+            </div>
+            <div class="form-row">
+              <label>Recommendation</label>
+              <select class="form-select">
+                <option>Advance to next round</option>
+                <option>Extend offer</option>
+                <option>Hold for review</option>
+                <option>Reject</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" style="width:100%">Save Interview Record</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Candidate Pipeline Progress -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Candidate Pipeline — Amara Mensah</div>
+          <span class="badge badge-gold">In Progress</span>
+        </div>
+        <div class="card-body">
+          <div class="stepper">
+            <div class="step done"><div class="step-dot">✓</div><div class="step-label">Applied</div></div>
+            <div class="step done"><div class="step-dot">✓</div><div class="step-label">Screened</div></div>
+            <div class="step done"><div class="step-dot">✓</div><div class="step-label">HR Round</div></div>
+            <div class="step active"><div class="step-dot">4</div><div class="step-label">Panel</div></div>
+            <div class="step"><div class="step-dot">5</div><div class="step-label">Final</div></div>
+            <div class="step"><div class="step-dot">6</div><div class="step-label">Offer</div></div>
+          </div>
+          <div class="timeline">
+            <div class="tl-item">
+              <div class="tl-dot done"></div>
+              <div class="tl-body">
+                <div class="tl-title">Application received & reviewed</div>
+                <div class="tl-meta">Mar 18, 2026 · Reviewed by K. Nakamura</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot done"></div>
+              <div class="tl-body">
+                <div class="tl-title">Phone screen completed — Score: 8/10</div>
+                <div class="tl-meta">Mar 22, 2026 · "Strong communicator, clear product thinking"</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot done"></div>
+              <div class="tl-body">
+                <div class="tl-title">HR intro round passed</div>
+                <div class="tl-meta">Mar 28, 2026 · Advance recommended</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <div class="tl-title">Panel interview — Scheduled</div>
+                <div class="tl-meta">Apr 3, 2026 · 9:00 AM via Zoom</div>
+              </div>
+            </div>
+            <div class="tl-item">
+              <div class="tl-dot pending"></div>
+              <div class="tl-body">
+                <div class="tl-title">Final round — Pending</div>
+                <div class="tl-meta">To be scheduled after panel</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── DOCUMENTS ─── -->
+    <div class="page" id="page-documents">
+      <div class="upload-zone" onclick="alert('File upload dialog would open here')">
+        <div class="upload-icon">📂</div>
+        <p><strong>Drop files here</strong> or click to upload</p>
+        <p style="margin-top:4px;font-size:0.75rem">Supports PDF, DOCX, JPG, PNG — max 20MB</p>
+      </div>
+
+      <div class="section-header">
+        <div class="section-title">Candidate Documents</div>
+        <select class="filter-select">
+          <option>All Candidates</option>
+          <option>Amara Mensah</option>
+          <option>James Osei</option>
+          <option>Rita Kamau</option>
+        </select>
+      </div>
+
+      <div class="doc-grid">
+        <div class="doc-card">
+          <div class="doc-icon">📄</div>
+          <div class="doc-name">Amara_Mensah_CV.pdf</div>
+          <div class="doc-meta">Product Manager · 1.2 MB · Apr 1</div>
+          <span class="badge badge-green doc-status">Verified</span>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon">📋</div>
+          <div class="doc-name">Amara_Mensah_CoverLetter.docx</div>
+          <div class="doc-meta">Product Manager · 0.4 MB · Apr 1</div>
+          <span class="badge badge-green doc-status">Verified</span>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon">🎓</div>
+          <div class="doc-name">Amara_Degree_Certificate.pdf</div>
+          <div class="doc-meta">Academic · 0.8 MB · Apr 1</div>
+          <span class="badge badge-gold doc-status">Pending Review</span>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon">📄</div>
+          <div class="doc-name">James_Osei_Portfolio.pdf</div>
+          <div class="doc-meta">UX Designer · 4.1 MB · Mar 28</div>
+          <span class="badge badge-green doc-status">Verified</span>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon">📋</div>
+          <div class="doc-name">Rita_Kamau_Resume.pdf</div>
+          <div class="doc-meta">Dev Engineer · 0.9 MB · Mar 30</div>
+          <span class="badge badge-green doc-status">Verified</span>
+        </div>
+        <div class="doc-card">
+          <div class="doc-icon">📃</div>
+          <div class="doc-name">Ben_Nkosi_References.docx</div>
+          <div class="doc-meta">Data Analyst · 0.2 MB · Apr 2</div>
+          <span class="badge badge-red doc-status">Missing Info</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── SCREENING ─── -->
+    <div class="page" id="page-screening">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Screening Criteria</div>
+            <button class="btn btn-outline" style="font-size:0.8rem;padding:6px 14px">Edit Criteria</button>
+          </div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--paper);border-radius:8px;border:1px solid var(--cream)">
+                <span style="font-size:0.84rem;font-weight:500">Minimum Education Level</span>
+                <span class="badge badge-green">Bachelor's+</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--paper);border-radius:8px;border:1px solid var(--cream)">
+                <span style="font-size:0.84rem;font-weight:500">Years of Experience</span>
+                <span class="badge badge-gold">2+ years</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--paper);border-radius:8px;border:1px solid var(--cream)">
+                <span style="font-size:0.84rem;font-weight:500">Required Skills Match</span>
+                <span class="badge badge-green">≥ 70%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--paper);border-radius:8px;border:1px solid var(--cream)">
+                <span style="font-size:0.84rem;font-weight:500">Background Check</span>
+                <span class="badge badge-blue">Required</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--paper);border-radius:8px;border:1px solid var(--cream)">
+                <span style="font-size:0.84rem;font-weight:500">Cover Letter</span>
+                <span class="badge badge-gray">Optional</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Screening Queue</div>
+            <span class="badge badge-red">8 pending</span>
+          </div>
+          <div class="card-body" style="padding:0">
+            <table>
+              <thead><tr><th>Candidate</th><th>Score</th><th>Action</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#4a5568;font-size:0.7rem">BN</div><div><div class="c-name">Ben Nkosi</div><div class="c-email">Data Analyst</div></div></div></td>
+                  <td><div class="score-bar"><div class="bar-track"><div class="bar-fill high" style="width:82%"></div></div><span class="score-num">82</span></div></td>
+                  <td>
+                    <div class="action-btns">
+                      <button class="icon-btn" title="Approve" onclick="this.closest('tr').style.background='var(--sage-light)'">✓</button>
+                      <button class="icon-btn" title="Reject" onclick="this.closest('tr').style.background='#fde8e4'">✕</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#c9a84c;font-size:0.7rem">NT</div><div><div class="c-name">Nadia Torres</div><div class="c-email">Marketing Lead</div></div></div></td>
+                  <td><div class="score-bar"><div class="bar-track"><div class="bar-fill" style="width:65%"></div></div><span class="score-num">65</span></div></td>
+                  <td>
+                    <div class="action-btns">
+                      <button class="icon-btn" title="Approve" onclick="this.closest('tr').style.background='var(--sage-light)'">✓</button>
+                      <button class="icon-btn" title="Reject" onclick="this.closest('tr').style.background='#fde8e4'">✕</button>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td><div class="candidate-cell"><div class="c-avatar" style="background:#c0442a;font-size:0.7rem">KW</div><div><div class="c-name">Kwame Wiredu</div><div class="c-email">Dev Engineer</div></div></div></td>
+                  <td><div class="score-bar"><div class="bar-track"><div class="bar-fill low" style="width:38%"></div></div><span class="score-num">38</span></div></td>
+                  <td>
+                    <div class="action-btns">
+                      <button class="icon-btn" title="Approve" onclick="this.closest('tr').style.background='var(--sage-light)'">✓</button>
+                      <button class="icon-btn" title="Reject" onclick="this.closest('tr').style.background='#fde8e4'">✕</button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── REPORTS ─── -->
+    <div class="page" id="page-reports">
+      <div class="stats-row">
+        <div class="stat-card gold">
+          <div class="stat-label">Avg. Time to Hire</div>
+          <div class="stat-value">18<span style="font-size:1rem">d</span></div>
+          <div class="stat-sub">↓ 3 days vs last month</div>
+        </div>
+        <div class="stat-card sage">
+          <div class="stat-label">Offer Acceptance Rate</div>
+          <div class="stat-value">78<span style="font-size:1rem">%</span></div>
+          <div class="stat-sub">↑ 5% improvement</div>
+        </div>
+        <div class="stat-card slate">
+          <div class="stat-label">Screening Pass Rate</div>
+          <div class="stat-value">61<span style="font-size:1rem">%</span></div>
+          <div class="stat-sub">Of total applicants</div>
+        </div>
+        <div class="stat-card rust">
+          <div class="stat-label">Interviews This Month</div>
+          <div class="stat-value">31</div>
+          <div class="stat-sub">↑ 9 vs last month</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Pipeline Funnel</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:0.8rem;font-weight:500">Applied</span>
+                  <span style="font-size:0.8rem;color:var(--slate)">142</span>
+                </div>
+                <div class="bar-track" style="width:100%;height:10px"><div class="bar-fill" style="width:100%;background:var(--ink)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:0.8rem;font-weight:500">Screened</span>
+                  <span style="font-size:0.8rem;color:var(--slate)">87</span>
+                </div>
+                <div class="bar-track" style="width:100%;height:10px"><div class="bar-fill" style="width:61%;background:var(--slate)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:0.8rem;font-weight:500">Interviewed</span>
+                  <span style="font-size:0.8rem;color:var(--slate)">44</span>
+                </div>
+                <div class="bar-track" style="width:100%;height:10px"><div class="bar-fill" style="width:31%;background:var(--gold)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:0.8rem;font-weight:500">Offer Extended</span>
+                  <span style="font-size:0.8rem;color:var(--slate)">9</span>
+                </div>
+                <div class="bar-track" style="width:100%;height:10px"><div class="bar-fill" style="width:6%;background:var(--sage)"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                  <span style="font-size:0.8rem;font-weight:500">Hired</span>
+                  <span style="font-size:0.8rem;color:var(--slate)">7</span>
+                </div>
+                <div class="bar-track" style="width:100%;height:10px"><div class="bar-fill" style="width:5%;background:#2d7a5f"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Top Roles by Applications</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.84rem">Product Manager</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="bar-track" style="width:90px;height:8px"><div class="bar-fill high" style="width:85%"></div></div>
+                  <span style="font-size:0.8rem;color:var(--slate);min-width:24px">34</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.84rem">Dev Engineer</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="bar-track" style="width:90px;height:8px"><div class="bar-fill" style="width:72%"></div></div>
+                  <span style="font-size:0.8rem;color:var(--slate);min-width:24px">29</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.84rem">Data Analyst</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="bar-track" style="width:90px;height:8px"><div class="bar-fill" style="width:55%"></div></div>
+                  <span style="font-size:0.8rem;color:var(--slate);min-width:24px">22</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.84rem">UX Designer</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="bar-track" style="width:90px;height:8px"><div class="bar-fill low" style="width:42%"></div></div>
+                  <span style="font-size:0.8rem;color:var(--slate);min-width:24px">17</span>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:0.84rem">Sales Lead</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div class="bar-track" style="width:90px;height:8px"><div class="bar-fill low" style="width:30%"></div></div>
+                  <span style="font-size:0.8rem;color:var(--slate);min-width:24px">12</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ─── Add Candidate Modal ─── -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Add New Candidate</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>First Name</label>
+          <input class="form-input" placeholder="e.g. Amara">
+        </div>
+        <div class="form-row">
+          <label>Last Name</label>
+          <input class="form-input" placeholder="e.g. Mensah">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Email Address</label>
+        <input class="form-input" type="email" placeholder="candidate@email.com">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Role Applied</label>
+          <select class="form-select">
+            <option>Product Manager</option>
+            <option>UX Designer</option>
+            <option>Dev Engineer</option>
+            <option>Data Analyst</option>
+            <option>Sales Lead</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Source</label>
+          <select class="form-select">
+            <option>LinkedIn</option>
+            <option>Job Board</option>
+            <option>Referral</option>
+            <option>Direct Application</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Notes</label>
+        <textarea class="form-input" rows="3" placeholder="Initial observations or notes…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-gold" onclick="addCandidate()">Add Candidate</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const pages = {
+    dashboard: 'Dashboard',
+    candidates: 'Candidates',
+    interviews: 'Interviews & Records',
+    documents: 'Document Management',
+    screening: 'Screening',
+    reports: 'Reports & Analytics'
+  };
+
+  function showPage(id, btn) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('page-title').textContent = pages[id];
+    if (btn) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      btn.classList.add('active');
+    }
+  }
+
+  const candidates = [
+    { initials:'AM', color:'#3d6b5e', name:'Amara Mensah', email:'a.mensah@email.com', role:'Product Manager', score:88, status:'Interview', applied:'Apr 1' },
+    { initials:'JO', color:'#c9a84c', name:'James Osei', email:'j.osei@email.com', role:'UX Designer', score:91, status:'Offer Sent', applied:'Mar 28' },
+    { initials:'RK', color:'#c0442a', name:'Rita Kamau', email:'r.kamau@email.com', role:'Dev Engineer', score:76, status:'Screening', applied:'Mar 30' },
+    { initials:'BN', color:'#4a5568', name:'Ben Nkosi', email:'b.nkosi@email.com', role:'Data Analyst', score:82, status:'Applied', applied:'Apr 2' },
+    { initials:'FA', color:'#2d7a5f', name:'Felix Adu', email:'f.adu@email.com', role:'Sales Lead', score:69, status:'Interview', applied:'Mar 25' },
+    { initials:'NT', color:'#c9a84c', name:'Nadia Torres', email:'n.torres@email.com', role:'Marketing Lead', score:65, status:'Screening', applied:'Apr 2' },
+    { initials:'KW', color:'#c0442a', name:'Kwame Wiredu', email:'k.wiredu@email.com', role:'Dev Engineer', score:38, status:'Rejected', applied:'Mar 22' },
+  ];
+
+  const statusBadge = s => {
+    const m = {
+      'Applied':'badge-gray','Screening':'badge-blue','Interview':'badge-gold','Offer Sent':'badge-green','Rejected':'badge-red'
+    };
+    return `<span class="badge ${m[s]||'badge-gray'}">${s}</span>`;
+  };
+
+  function renderCandidates(list) {
+    const body = document.getElementById('candidates-body');
+    body.innerHTML = list.map(c => {
+      const barClass = c.score >= 80 ? 'high' : c.score < 50 ? 'low' : '';
+      return `<tr>
+        <td><div class="candidate-cell">
+          <div class="c-avatar" style="background:${c.color}">${c.initials}</div>
+          <div><div class="c-name">${c.name}</div><div class="c-email">${c.email}</div></div>
+        </div></td>
+        <td style="font-size:0.84rem;color:var(--slate)">${c.role}</td>
+        <td><div class="score-bar"><div class="bar-track"><div class="bar-fill ${barClass}" style="width:${c.score}%"></div></div><span class="score-num">${c.score}</span></div></td>
+        <td>${statusBadge(c.status)}</td>
+        <td style="font-size:0.8rem;color:var(--slate)">${c.applied}</td>
+        <td><div class="action-btns">
+          <button class="icon-btn" title="View profile">👁</button>
+          <button class="icon-btn" title="Schedule interview">📅</button>
+          <button class="icon-btn" title="More">⋯</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  renderCandidates(candidates);
+
+  function filterTable(q) {
+    const filtered = candidates.filter(c =>
+      c.name.toLowerCase().includes(q.toLowerCase()) ||
+      c.role.toLowerCase().includes(q.toLowerCase()) ||
+      c.email.toLowerCase().includes(q.toLowerCase())
+    );
+    renderCandidates(filtered);
+  }
+
+  function filterByStatus(s) {
+    renderCandidates(s ? candidates.filter(c => c.status === s) : candidates);
+  }
+
+  function openModal() {
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function addCandidate() {
+    closeModal();
+    // In a real app, this would save to backend
+    alert('Candidate added successfully! (Demo)');
+  }
+</script>
+</body>
+</html>
